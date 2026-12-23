@@ -1,0 +1,99 @@
+﻿WinHelper Web  |  Windows 11  |  先连接，再验证
+
+这是独立的网页连接包，里面包含 WinHelper 的网页任务窗口。不需要再从旧版复制文件。
+由 ChatGPT 生成的辅助脚本，非 OpenAI 官方客户端。所有源码均可阅读。不要把密钥发给任何人。
+请只在自己控制的 Windows 电脑上使用。不要用管理员身份启动。
+
+1   准备
+
+• 将压缩包解压到新目录，例如 D:\WinHelperWeb 或 C:\WinHelperWeb。
+  路径只用英文、数字、横杠、下划线和点，不要放在有空格、中文的路径或共享盘。
+• 安装 Python 3.12，保留 Tcl/Tk、pip 和 py 启动器。Windows 安装包可从以下地址获取。
+  https://www.python.org/downloads/windows/
+• 安装并启动 Docker Desktop，使用 Linux containers。按需完成 WSL2 配置或重新启动。
+  https://docs.docker.com/desktop/setup/install/windows-install/
+• 网页模式无需 Ollama、Node.js 或 ChatGPT 桌面版。请在组织允许使用 Docker Desktop 的环境中操作。
+
+2   双击 Connect.cmd
+
+按回车开始。不要在这一步输入密钥。程序会检查本机 Docker、按需下载 python:3.12-slim，
+用只包含打印语句的固定样例试运行容器，在当前目录 .bridge 虚拟环境内安装 MCP SDK 1.29.0，
+通过本地标准输入输出核对服务所提供的两个工具，然后从 OpenAI 官方 GitHub 仓库获取
+v0.0.23 的 Windows 客户端及 SHA256SUMS.txt。按 CPU 选择 amd64 或 arm64。
+程序按同一官方发布页的校验表核对压缩包，这是完整性检查，不能代替独立签名验证。
+请勿把其他来源的文件放入 release、official 或 .bridge 文件夹。
+
+等检查结束后，按提示在自己电脑上依次粘贴两项。两个输入均为隐藏模式，屏幕上没有星号也属正常。
+• Tunnel ID (hidden)    输入 tunnel_ 开头的 WinHelper 隧道编号，按回车。编号可从管理页左侧复制。
+  https://platform.openai.com/settings/organization/tunnels
+• Runtime key (hidden)    输入 sk- 开头的受限运行密钥，按回车。必须仅勾选 Tunnels 的 Read 和 Use。
+  不要使用管理员密钥。粘贴后建议清除剪贴板和剪贴板历史。不要把密钥放进聊天、网页插件表单或文档。
+  如果密钥忘记保存，平台列表里打码的缩写无法使用。可撤销丢失的专用密钥，另建受限密钥。
+
+脚本在此 Windows 用户下生成独立隧道配置，使用标准输入输出运行 bridge.py。密钥按官方方式
+只通过子进程环境变量 CONTROL_PLANE_API_KEY 提供给客户端的 doctor 和 run，不作为命令行参数，
+不写入启动器文件。bridge.py 启动时会清除继承到的相关密钥环境变量。其他拥有系统权限的进程
+仍可能访问进程环境。脚本不安装后台服务，不自动启动，不需要在防火墙或路由器上开放入站端口。
+每次重启都要重新输入编号和密钥。相同目录与编号复用已有配置。
+
+诊断通过后，请保持命令窗口运行。如果回到了“请按任意键继续”，说明连接进程已退出。
+只有网页成功列出工具并实际读取测试任务，才算全程连通。
+
+3   ChatGPT 网页版的私有连接
+
+在已关联的 Business 工作区中进入 https://chatgpt.com/plugins 。
+选择 添加 → 添加自定义 MCP 服务器。名称填 WinHelper，连接选 隧道，选对应隧道或填 tunnel_ 编号。
+此服务没有实现独立 OAuth，不要把 OpenAI 密钥填在身份验证栏。仅当你确认隧道与插件的访问范围
+仅限可信人员，而且组织政策允许时，身份验证才选 无 / No Auth。仅作私人测试，勿发布给团队。
+如果无法排除未授权访问、没有“无”选项或工作区强制 OAuth，请停止，不要用示例 URL 代替。
+核对风险提示、来源和权限后创建为私有插件。在工具详情核对，预期仅有
+  view_python_task        读取你在本机主动开放的指定任务快照
+  test_python_revision    将一个模块的候选源码放入临时容器，返回测试结果
+出现其他工具请断开连接。这个服务没有远程终端或远程桌面，也没有磁盘遍历或直接保存工具。
+可访问这个私有连接且持有任务编号的人可在有效期内读取所选文件并发起隔离测试。
+请把连接权限作为访问边界，任务编号不可替代鉴权。切勿共享密钥、隐私及未获准外传的科研数据。
+
+4   第一次实际验证
+
+保持 Connect.cmd 窗口运行。双击同一文件夹中的 Auto.cmd，点击「创建示例」→「开启网页任务」。
+确认所选只有两个示例文件，记录 12 位任务编号。每次测试都使用当前的编号。
+在 ChatGPT 网页新对话中选择刚建立的 WinHelper 插件。将下句中的 XXXXXXXXXXXX 换成任务编号。
+
+请调用 view_python_task 读取任务 XXXXXXXXXXXX。修复 mean 函数，非空列表求平均值，空列表抛出 ValueError。通过 test_python_revision 提交完整模块，读取测试输出并继续修复，最多六轮。不要改变测试。通过后报告两项测试的运行情况。
+
+本机应显示网页测试次数与测试结果，理想输出包含 Ran 2 tests 和 OK。
+点击「停止 / 关闭共享」，然后用「查看差异并保存」核对内容后决定是否写回。操作前自动备份至用户目录
+WinHelperBackups。网页仍可能要求你批准部分操作。没有任何本机记录时，不能只凭聊天文字认定测试成功。
+之后只需重新选择同目录下的目标文件、unittest 文件及必要的参考模块，开始新任务后向网页提供新编号和要求。
+
+5   范围与关闭
+
+• 每次改一个 Python 模块。源码限同目录 .py 文件，最多 10 个，UTF-8，使用英文数字下划线文件名。
+  单个 24 KB，合计 52 KB。测试文件为 unittest 格式，留空只检查运行退出码，不代表功能正确。
+• 每个任务有效 20 分钟，最多 6 次提交。断网容器不挂载本地目录，无 GPU 和外部 Python 依赖。
+  只提供 Python 标准库，单次运行限约 25 秒、256 MB 内存。容器隔离不能完全消除风险。
+  请检查候选代码，尤其是测试是否被绕过。不要直接在本机运行未经审查的候选源码。
+• 先在 Auto.cmd 窗口关闭共享，再回到连接窗口按 Ctrl+C 停止客户端。关闭共享不撤回已经发送的数据。
+  正常关闭共享会清理 WinHelperSessions 里的任务快照。异常退出后可检查用户目录中的残留快照。
+  不再使用时，可在网页中移除私有插件并撤销 WinHelper 专用运行密钥。
+
+6   排查顺序
+
+• 找不到 Python 或 Docker。安装后重开窗口。先确认 Docker Desktop 显示引擎运行，使用 Linux 容器。
+• pip 报错。检查能否访问 pypi.org 和 files.pythonhosted.org，建议使用 Python 3.12。
+• GitHub 下载失败。访问 https://github.com/openai/tunnel-client/releases/tag/v0.0.23 ，
+  将 SHA256SUMS.txt 和对应架构的 tunnel-client-…-windows-amd64.zip 或 arm64.zip 原样放进
+  解压目录的 release 文件夹，不改名、不解压、不选 runtime 版。重新运行 Connect.cmd。
+  校验失败时不要跳过，请从官方来源重新获取两份文件。
+• doctor 返回 401。确认使用的是未过期、未撤销的完整受限运行密钥。返回 403 请核对组织关联和
+  Tunnels Read + Use。看不到隧道时核对 Business 工作区与平台上该隧道所关联的工作区。
+• 若客户端返回 profile 不存在，先确认 Windows 用户和路径正确。在原配置确已移除时，
+  可将本包解压到一个新的独立英文路径，再运行 Connect.cmd 创建新配置。
+• 网页提示任务不存在。检查本机共享窗口是否还开着、是否已超时，以及两个程序是否同一 Windows 用户运行。
+• 如需协助，只提供出错步骤和删去个人信息的报错。不要发送密钥、环境变量、完整日志或凭据截图。
+
+本包已用模拟凭据和固定示例测试脚本逻辑，本地 MCP 握手及工具清单已实测。
+未在你的 Windows 主机、Docker Desktop 或真实隧道服务上联调。官方资料如下。
+https://developers.openai.com/api/docs/guides/secure-mcp-tunnels
+https://github.com/openai/tunnel-client/blob/master/docs/onboarding.md
+https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt
